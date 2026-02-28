@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open My Letters</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    background: linear-gradient(135deg, #241f1f, #555151);
+    font-family: 'Inter', sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    color:#f2f2f2;
+}
+
+/* Main Card */
+.container{
+    background: rgba(204, 159, 159, 0.85);
+    backdrop-filter: blur(15px);
+    padding:40px;
+    border-radius:25px;
+    width:100%;
+    max-width:750px;
+    text-align:center;
+    box-shadow:0 25px 60px rgba(82, 54, 54, 0.15);
+}
+
+/* Title */
+h1{
+    font-family:'Playfair Display', serif;
+    font-size:clamp(1.8rem, 4vw, 2.5rem);
+    margin-bottom:10px;
+    letter-spacing:1px;
+    color:#ff4d4d;
+}
+
+.subtitle{
+    font-weight:300;
+    margin-bottom:30px;
+    color:#ccc;
+}
+
+/* Grid */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    justify-items:center;
+}
+
+/* Envelope */
+.envelope{
+    position:relative;
+    width:100%;
+    max-width:130px;
+    aspect-ratio: 13 / 9;
+    background:#e26060;
+    border-radius:12px;
+    cursor:pointer;
+    transition:0.4s;
+    box-shadow:0 10px 20px rgba(0,0,0,0.5);
+    border:1px solid #330000;
+}
+
+.envelope::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:50%;
+    background:#810606;
+    clip-path:polygon(0 0, 50% 100%, 100% 0);
+    border-radius:12px 12px 0 0;
+}
+
+.envelope:hover{
+    transform:translateY(-8px);
+    box-shadow:0 18px 30px rgba(255,0,0,0.4);
+    border:1px solid #ff1a1a;
+}
+
+/* Message Box */
+.message-box{
+    margin-top:25px;
+    padding:15px;
+    background:rgba(255,0,0,0.1);
+    border:1px solid #660000;
+    border-radius:12px;
+    display:none;
+    animation:fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+
+/* Final Popup */
+.final-message{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    width:90%;
+    max-width:400px;
+    background:#111;
+    padding:40px 25px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 30px 80px rgba(255,0,0,0.4);
+    transition:0.4s;
+    border:1px solid #ff1a1a;
+}
+
+.final-message.show{
+    transform:translate(-50%,-50%) scale(1);
+}
+
+.final-message h2{
+    font-family:'Playfair Display', serif;
+    margin-bottom:15px;
+    color:#ff4d4d;
+}
+
+button{
+    margin-top:20px;
+    padding:10px 25px;
+    border:none;
+    border-radius:30px;
+    background:#8b0000;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#cc0000;
+}
+
+/* Tablet */
+@media (max-width:768px){
+    .grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+/* Mobile */
+@media (max-width:480px){
+    .container{
+        padding:25px;
+    }
+
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    .envelope{
+        max-width:180px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Open My Letters</h1>
+    <div class="subtitle">One of them holds my heart.</div>
+
+    <div class="grid" id="grid"></div>
+    <div class="message-box" id="messageBox"></div>
+</div>
+
+<div class="final-message" id="finalMessage">
+    <h2>Niceeee Youve found it my love.</h2>
+    <p>Thank you sa lahat ng effort</p>
+    <p>I love you more than words can explain.</p>
+    <button onclick="restartGame()">Isa pa po?</button>
+</div>
+
+<script>
+const messages = [
+    "Kesayboo iloveyou.",
+    "Wrong Envelope mylove",
+    "hahahaha salaa ka.",
+    "Nice try lovey",
+    "I’m lucky to have you.",
+    "You found my heart."
+];
+
+let foundHeart=false;
+
+function createEnvelopes(){
+    const grid=document.getElementById("grid");
+    grid.innerHTML="";
+    foundHeart=false;
+
+    const shuffled=[...messages].sort(()=>0.5-Math.random());
+
+    shuffled.forEach(text=>{
+        const envelope=document.createElement("div");
+        envelope.classList.add("envelope");
+
+        envelope.onclick=()=>{
+            if(foundHeart) return;
+
+            if(text.includes("heart")){
+                foundHeart=true;
+                document.getElementById("finalMessage").classList.add("show");
+            }else{
+                showMessage(text);
+                envelope.style.opacity="0.4";
+                envelope.style.pointerEvents="none";
+            }
+        };
+
+        grid.appendChild(envelope);
+    });
+}
+
+function showMessage(text){
+    const box=document.getElementById("messageBox");
+    box.innerText=text;
+    box.style.display="block";
+}
+
+function restartGame(){
+    document.getElementById("finalMessage").classList.remove("show");
+    document.getElementById("messageBox").style.display="none";
+    createEnvelopes();
+}
+
+createEnvelopes();
+</script>
+
+</body>
+</html>
